@@ -1,7 +1,7 @@
 # Bypass router / OpenClash notes
 
 Snapshot of structure only — no credentials, no subscription links, no keys.
-Last updated: 2026-12-13.
+Last updated: 2026-12-14.
 
 ## Topology
 - Modem (China Mobile) -> main router 192.168.0.1 (IPv6 + prefix delegation on)
@@ -33,4 +33,12 @@ Last updated: 2026-12-13.
 - SSRDOG 订阅域名已失效，PassWall2 里的 SSRDOG 节点为存量导入、不会自动更新；节点大改时手动同步。
 - PassWall2 为默认分流规则，只作 OpenClash 故障时的临时救急，不替代 OpenClash 的精细规则（Talkatone、Google 美国出口、Bybit 台湾等）。
 - 切换步骤：停 OpenClash → 进 PassWall2 确认节点 → 优先 SSRDOG 台湾/美国节点，SSRDOG 全塌时选 RackNerd-CF-Tunnel → 启用 PassWall2 并验证上网。切回时反向操作，验证 OpenClash 的 SSRDOG 组选中 SSRDOG-FB。
+- 本节只记结构，不含密码、令牌、订阅链接、隧道地址或密钥。
+
+## 微信域名 DNS 策略（2026-12-13 晚新增）
+
+- 现象：一加 15T 在家里 Wi-Fi 下微信照片打开慢；分流走 ChinaMax 直连无误，根因是 Cloudflare DoH 把微信图片域名解析到远处节点（mmbiz.qpic.cn 到 43.174 段、wx.qlogo.cn 到香港），与此前京东、懒人听书、小红书/快手同一毛病。
+- 修法：在 OpenClash 自定义域名 DNS 策略文件（openclash_custom_domain_dns_policy.list）追加四条走国内 DNS（223.5.5.5 / 119.29.29.29）：+.qpic.cn、+.qlogo.cn、+.wx.qq.com、+.weixin.qq.com。策略现共 22 条；UCI openclash.config.custom_name_policy 必须为 1，否则策略文件不生效。改前备份为同目录 .bak-20261213-wechat。
+- 验证：重启 OpenClash 后三域名解析回国内节点，连接约 0.42–0.43 秒；SSRDOG-FB、US-FB、Talkatone-FB 三组自动兜底完好。手机端若仍慢，多为微信缓存旧解析，开关飞行模式或重启微信即可。
+- 通用打法：App 在 Wi-Fi 下卡、移动数据下不卡，先查域名解析到哪个节点，不要先怀疑分流；同类域名按上法追加 nameserver-policy 走国内 DNS，追加前注意文件末行换行，避免新条目粘在注释行后被注释掉。
 - 本节只记结构，不含密码、令牌、订阅链接、隧道地址或密钥。
