@@ -1,7 +1,7 @@
 # Bypass router / OpenClash notes
 
 Snapshot of structure only — no credentials, no subscription links, no keys.
-Last updated: 2026-12-14.
+Last updated: 2026-12-19.
 
 ## Topology
 - Modem (China Mobile) -> main router 192.168.0.1 (IPv6 + prefix delegation on)
@@ -40,5 +40,13 @@ Last updated: 2026-12-14.
 - 现象：一加 15T 在家里 Wi-Fi 下微信照片打开慢；分流走 ChinaMax 直连无误，根因是 Cloudflare DoH 把微信图片域名解析到远处节点（mmbiz.qpic.cn 到 43.174 段、wx.qlogo.cn 到香港），与此前京东、懒人听书、小红书/快手同一毛病。
 - 修法：在 OpenClash 自定义域名 DNS 策略文件（openclash_custom_domain_dns_policy.list）追加四条走国内 DNS（223.5.5.5 / 119.29.29.29）：+.qpic.cn、+.qlogo.cn、+.wx.qq.com、+.weixin.qq.com。策略现共 22 条；UCI openclash.config.custom_name_policy 必须为 1，否则策略文件不生效。改前备份为同目录 .bak-20261213-wechat。
 - 验证：重启 OpenClash 后三域名解析回国内节点，连接约 0.42–0.43 秒；SSRDOG-FB、US-FB、Talkatone-FB 三组自动兜底完好。手机端若仍慢，多为微信缓存旧解析，开关飞行模式或重启微信即可。
+- 通用打法：App 在 Wi-Fi 下卡、移动数据下不卡，先查域名解析到哪个节点，不要先怀疑分流；同类域名按上法追加 nameserver-policy 走国内 DNS，追加前注意文件末行换行，避免新条目粘在注释行后被注释掉。
+- 本节只记结构，不含密码、令牌、订阅链接、隧道地址或密钥。
+
+## 中国银行域名 DNS 策略（2026-12-18 晚新增）
+
+- 现象：一加 15T 在家里 Wi-Fi 下登录中国银行 App 很慢；分流走直连无误，根因是 Cloudflare DoH 把中行 CDN 域名解析到远处节点（43.174 段，单请求约 1.6–3.8 秒），与此前京东、懒人听书、小红书/快手、微信同一毛病。
+- 修法：在 OpenClash 自定义域名 DNS 策略文件（openclash_custom_domain_dns_policy.list）追加一条走国内 DNS（223.5.5.5 / 119.29.29.29）：+.boc.cn。策略现共 23 条；UCI openclash.config.custom_name_policy 必须为 1，否则策略文件不生效。改前备份为同目录 .bak-20261218-boc。
+- 验证：重启 OpenClash 后中行 CDN 域名解析回国内节点，单请求降到约 0.56–0.66 秒；电视和 15T 流量正常。手机端若仍慢，多为中行 App 缓存旧解析，彻底关掉 App 重开即可。
 - 通用打法：App 在 Wi-Fi 下卡、移动数据下不卡，先查域名解析到哪个节点，不要先怀疑分流；同类域名按上法追加 nameserver-policy 走国内 DNS，追加前注意文件末行换行，避免新条目粘在注释行后被注释掉。
 - 本节只记结构，不含密码、令牌、订阅链接、隧道地址或密钥。
