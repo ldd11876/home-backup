@@ -1,7 +1,7 @@
 # Bypass router / OpenClash notes
 
 Snapshot of structure only — no credentials, no subscription links, no keys.
-Last updated: 2026-12-19.
+Last updated: 2026-12-20.
 
 ## Topology
 - Modem (China Mobile) -> main router 192.168.0.1 (IPv6 + prefix delegation on)
@@ -49,4 +49,12 @@ Last updated: 2026-12-19.
 - 修法：在 OpenClash 自定义域名 DNS 策略文件（openclash_custom_domain_dns_policy.list）追加一条走国内 DNS（223.5.5.5 / 119.29.29.29）：+.boc.cn。策略现共 23 条；UCI openclash.config.custom_name_policy 必须为 1，否则策略文件不生效。改前备份为同目录 .bak-20261218-boc。
 - 验证：重启 OpenClash 后中行 CDN 域名解析回国内节点，单请求降到约 0.56–0.66 秒；电视和 15T 流量正常。手机端若仍慢，多为中行 App 缓存旧解析，彻底关掉 App 重开即可。
 - 通用打法：App 在 Wi-Fi 下卡、移动数据下不卡，先查域名解析到哪个节点，不要先怀疑分流；同类域名按上法追加 nameserver-policy 走国内 DNS，追加前注意文件末行换行，避免新条目粘在注释行后被注释掉。
+- 本节只记结构，不含密码、令牌、订阅链接、隧道地址或密钥。
+
+## SSRDOG 组可手动选隧道节点（2026-12-18 晚新增）
+
+- 背景：为实测自建隧道能否承载全家流量，需要让主流量（SSRDOG 组）也能手动切到 RackNerd-CF-Tunnel；此前隧道节点只在 RackNerd 组和三组自动兜底链的末端，SSRDOG 组里选不到。
+- 改法：在 OpenClash 自定义覆写脚本（openclash_custom_overwrite.sh）的 `exit 0` 前新增一行，把 RackNerd-CF-Tunnel 插入 SSRDOG 组可选列表第 2 位（注释：main-switch test added 2026-12-18）。此改动持久，OpenClash 重启、运行时配置再生后仍在。改前备份为同目录 .bak-20261218-mainswitch。
+- 现状：只是多一个可手动选的选项，不改变默认与自动兜底。SSRDOG 组现选中仍为 SSRDOG-FB（台湾05→美国01→隧道），美国组现选中 US-FB，Talkatone 与 Bybit 规则未动。
+- 实测结论（2026-12-18 晚）：SSRDOG 组与美国组全切隧道后几分钟断开，已切回 SSRDOG-FB 与 US-FB 并验证；切换前延迟已间歇超时，断因是负载还是当晚隧道本身不稳未隔离验证。实用规则：隧道晚高峰只算轻流量应急，SSRDOG 真塌落到隧道时先停电视 YouTube、只留手机轻流量。
 - 本节只记结构，不含密码、令牌、订阅链接、隧道地址或密钥。
