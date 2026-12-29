@@ -58,3 +58,18 @@ Last updated: 2026-12-20.
 - 现状：只是多一个可手动选的选项，不改变默认与自动兜底。SSRDOG 组现选中仍为 SSRDOG-FB（台湾05→美国01→隧道），美国组现选中 US-FB，Talkatone 与 Bybit 规则未动。
 - 实测结论（2026-12-18 晚）：SSRDOG 组与美国组全切隧道后几分钟断开，已切回 SSRDOG-FB 与 US-FB 并验证；切换前延迟已间歇超时，断因是负载还是当晚隧道本身不稳未隔离验证。实用规则：隧道晚高峰只算轻流量应急，SSRDOG 真塌落到隧道时先停电视 YouTube、只留手机轻流量。
 - 本节只记结构，不含密码、令牌、订阅链接、隧道地址或密钥。
+
+## 银行与黄金天眼 DNS 策略（2026-12-28）
+
+- 现象：15T 在家里 Wi-Fi 下登录黄金天眼、中信银行、民生银行、建设银行、交通银行有延迟；手机流量下无此问题（同京东、微信、中行一类问题）。
+- 根因：OpenClash 的 Cloudflare DoH 把中信、民生解析到台湾段节点（1.4–5.3 秒），建行解析到海外段（超时/TLS 失败），黄金天眼解析到远处节点（0.66 秒）；交行主域名未查出解析问题，一并覆盖无副作用。分流本身无误，问题只在解析。
+- 修法：在 `/etc/openclash/custom/openclash_custom_domain_dns_policy.list` 的 nameserver-policy 追加 6 条，指向国内 DNS 223.5.5.5 / 119.29.29.29：
+  - `+.citicbank.com`（含 ecitic.com 中信信用卡域名一并覆盖：`+.ecitic.com`）
+  - `+.ccb.com`
+  - `+.cmbc.com.cn`
+  - `+.bankcomm.com`
+  - `+.goldeye.com.cn`
+  策略现共 29 条，`custom_name_policy=1` 保持开启。追加前备份：`openclash_custom_domain_dns_policy.list.bak-20261228-banks`。
+- 验证（旁路由实测，重启 OpenClash 后）：中信 0.20 秒、民生 0.24 秒、建行 0.13 秒、黄金天眼 0.18 秒、交行 0.13 秒，五家均回国内节点；SSRDOG 组落点不变（SSRDOG-FB → 台湾05）。
+- 待确认：15T 上重开五个 App 实测登录速度；交行若仍慢，抓实时日志看其实际连接的 CDN 域名再补策略。
+- 只记结构，不含任何凭证。
